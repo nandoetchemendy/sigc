@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 from consultas import Consulta
 from http_client import WebhookError, call_n8n
+import re
 
 # Carpeta del proyecto (donde está este archivo)
 BASE_DIR = Path(__file__).resolve().parent
@@ -10,7 +11,12 @@ INBOX_DIR = BASE_DIR / "inbox"
 
 # Estados que ya no se vuelven a enviar
 FINALIZADOS = ["resolved", "needs_review"]
+CONSULTAS = []
+CONSULTAS_SIN_RESPONDER = []
+CONSULTAS_RESPUESTAS = []
 
+#getConfig: Metodo llamado para leer la configuración de Json
+#Es donde se guarda el Webhook de N8N y el nombre de la carpeta base   
 
 def getConfig() -> dict:
     """Lee config.json; si no existe, usa config.example.json."""
@@ -20,6 +26,7 @@ def getConfig() -> dict:
     return json.loads(archivo.read_text(encoding="utf-8"))
 
 
+#Metodo para obtener todas las consultas de la carpeta Inbox
 def getConsultas(inbox_dir: Path = INBOX_DIR) -> dict:
     """Lee todos los .txt del inbox y devuelve {id: pregunta}.
     El id es el nombre del archivo sin extensión (consulta_001.txt -> consulta_001).
@@ -30,6 +37,7 @@ def getConsultas(inbox_dir: Path = INBOX_DIR) -> dict:
         consultas[archivo.stem] = archivo.read_text(encoding="utf-8").strip()
     return consultas
 
+#Metodo para cargar el estado de las consultas desde el archivo json
 def cargarEstado(stateFile: Path) -> dict:
     """Si existe el archivo de estado lo carga; si no, empieza con un diccionario vacío.
     Si el archivo está corrupto lanza ValueError y NO lo modifica.
@@ -46,6 +54,7 @@ def cargarEstado(stateFile: Path) -> dict:
     return estado
 
 
+#Metodo para guardar el estado de los archivos
 def guardarEstado(stateFile: Path, estado: dict) -> None:
     """Guarda el diccionario de estados como JSON."""
     stateFile.parent.mkdir(parents=True, exist_ok=True)  # por si no existe data/
@@ -57,7 +66,11 @@ def registrarError(id_consulta: str, motivo: str) -> dict:
     """Arma el registro de una consulta que falló por un problema técnico."""
     return {"id": id_consulta, "status": "error", "reason": motivo}
 
+def es_pregunta(texto):
+    texto = texto.strip()
+    return bool(re.search(r'[?¿]', texto))
 
+#Metodo para enviar consultas a N8N
 def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: Path) -> dict:
     """Envía cada consulta a n8n, guarda el resultado en estado y lo persiste.
     Si falla el Webhook, se registra la consulta con status "error"
@@ -69,10 +82,11 @@ def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: 
         if anterior.get("status") in FINALIZADOS:
             print(f"[SKIP]  {id_consulta}: ya está {anterior['status']}")
             continue
-
         # 2. Consulta vacía: se registra como error sin enviarla a n8n
         if pregunta == "":
             estado[id_consulta] = registrarError(id_consulta, "La consulta está vacía, no se envió a n8n")
+        if not es_pregunta(pregunta):
+            estado[id_consulta] = registrarError(id_consulta, "La consulta no es una pregunta, no se envió a n8n")
         else:
             payload = {"id": id_consulta, "question": pregunta}
             try:
@@ -92,6 +106,8 @@ def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: 
         else:
             print(f"[OK]    {id_consulta}: {resultado['status']}")
     return estado
+
+
 
 
 
