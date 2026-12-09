@@ -1,5 +1,6 @@
 import json
 import sys
+import time
 from pathlib import Path
 from consultas import Consulta
 from http_client import WebhookError, call_n8n
@@ -71,11 +72,13 @@ def es_pregunta(texto):
     return bool(re.search(r'[?¿]', texto))
 
 #Metodo para enviar consultas a N8N
-def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: Path) -> dict:
+def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: Path) -> tuple[dict, dict]:
     """Envía cada consulta a n8n, guarda el resultado en estado y lo persiste.
     Si falla el Webhook, se registra la consulta con status "error"
     para que pueda reintentarse en una ejecución posterior.
+    Devuelve (estado, tiempos), donde tiempos es {id: segundos} de cada consulta enviada a n8n.
     """
+    tiempos = {}
     for id_consulta, pregunta in consultas.items():
         # 1. Si ya fue respondida o derivada en una ejecución anterior, no se reenvía
         anterior = estado.get(id_consulta, {})
@@ -85,10 +88,12 @@ def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: 
         # 2. Consulta vacía: se registra como error sin enviarla a n8n
         if pregunta == "":
             estado[id_consulta] = registrarError(id_consulta, "La consulta está vacía, no se envió a n8n")
-        if not es_pregunta(pregunta):
-            estado[id_consulta] = registrarError(id_consulta, "La consulta no es una pregunta, no se envió a n8n")
+        #if not es_pregunta(pregunta):
+            #estado[id_consulta] = registrarError(id_consulta, "La consulta no es una pregunta, no se envió a n8n")
         else:
             payload = {"id": id_consulta, "question": pregunta}
+            # Cronómetro: mide el viaje completo Python -> n8n -> Gemini -> n8n -> Python
+            inicio = time.perf_counter()
             try:
                 respuesta = call_n8n(webhook_url, payload)
                 Consulta(respuesta, id_consulta).validar()
@@ -97,15 +102,33 @@ def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: 
                 estado[id_consulta] = registrarError(id_consulta, str(exc))
             except ValueError as exc:  # la respuesta no cumple el contrato
                 estado[id_consulta] = registrarError(id_consulta, f"Respuesta inválida de n8n: {exc}")
+            finally:
+                tiempos[id_consulta] = time.perf_counter() - inicio
 
         # 3. Se guarda después de cada consulta para no perder resultados
         guardarEstado(stateFile, estado)
         resultado = estado[id_consulta]
+        duracion = f" ({tiempos[id_consulta]:.2f} s)" if id_consulta in tiempos else ""
         if resultado["status"] == "error":
-            print(f"[ERROR] {id_consulta}: {resultado['reason']}")
+            print(f"[ERROR] {id_consulta}: {resultado['reason']}{duracion}")
         else:
-            print(f"[OK]    {id_consulta}: {resultado['status']}")
-    return estado
+            print(f"[OK]    {id_consulta}: {resultado['status']}{duracion}")
+    return estado, tiempos
+
+
+def mostrarTiempos(tiempos: dict) -> None:
+    """Muestra un resumen de cuánto demoraron las consultas enviadas a n8n."""
+    if not tiempos:
+        print("No se enviaron consultas a n8n, no hay tiempos para mostrar.")
+        return
+    valores = list(tiempos.values())
+    mas_lenta = max(tiempos, key=tiempos.get)
+    print("\n--- Tiempos de respuesta (flujo completo con n8n) ---")
+    print(f"Consultas medidas: {len(valores)}")
+    print(f"Tiempo total:      {sum(valores):.2f} s")
+    print(f"Promedio:          {sum(valores) / len(valores):.2f} s")
+    print(f"Más rápida:        {min(valores):.2f} s")
+    print(f"Más lenta:         {tiempos[mas_lenta]:.2f} s ({mas_lenta})")
 
 
 
@@ -131,4 +154,5 @@ if __name__ == "__main__":
         sys.exit(0)
 
     print(f"Cantidad de consultas: {len(consultas)}")
-    estado = enviarConsultas(consultas, estado, config["webhook_url"], stateFile)
+    estado, tiempos = enviarConsultas(consultas, estado, config["webhook_url"], stateFile)
+    mostrarTiempos(tiempos)
