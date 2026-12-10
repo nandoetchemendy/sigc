@@ -1,33 +1,37 @@
 # Bitácora del equipo
 
-## Integrantes y acuerdos
+## 1. Integrantes y acuerdos
 
-Indiquen integrantes, responsabilidades iniciales y cómo revisarán el trabajo entre pares.
+- Mariana Calimaris
+- Santiago Roldán
+- Fernando Etchemendy
 
-## Registro de trabajo
+El equipo acordó trabajar de forma colaborativa, distribuyendo las actividades de acuerdo con la experiencia, disponibilidad y conocimientos de cada integrante.
 
-Repitan una entrada por sesión relevante.
+Las responsabilidades iniciales comprenden:
+- Análisis funcional y diseño de la solución.
+- Desarrollo del procesador Python.
+- Implementación del workflow de n8n e integración con Gemini.
+- Integración de los componentes.
+- Ejecución de pruebas funcionales y técnicas.
+- Evaluación de resultados y propuestas de mejora.
+- Elaboración de la documentación y preparación de la entrega.
 
-- Fecha y participantes:
-- Propósito de la sesión:
-- Cambios realizados y evidencia asociada:
-- Decisiones y motivos:
-- Dificultades y cómo se investigaron:
-- Uso de IA o ayuda externa y cómo se verificó:
-- Material generado que se corrigió o descartó y motivo:
-- Próximos pasos y responsables:
+Se utilizará GitHub para el control de versiones, aplicando GitHub Flow como metodología de trabajo. Los cambios serán revisados entre los integrantes antes de su incorporación a la rama principal.
 
+La comunicación cotidiana se realizará mediante WhatsApp, utilizando Discord para las reuniones y sesiones de trabajo colaborativo.
 
+Se buscará que todos los integrantes comprendan el funcionamiento general de la solución y puedan explicar las decisiones adoptadas durante el desarrollo.
 
-## ---------- 7/12 -----------------
+## 2. Registro de trabajo
 
-- Fecha y participantes: 7/12 - Santiago Roldán
-- Propósito de la sesión: Realizar el código Python de la tarea 1
-- Cambios realizados y evidencia asociada: Se crearon los archivos processor.py y consultas.py
-- Decisiones y motivos: Se decidió centralizar la lógica de la aplicación en processor.py, agregando una clase consultas.py para la organización del codigo de errores.
-- Dificultades y cómo se investigaron: Ante el flujo del proyecto no hubo grandes dificultades, antes las dificultades relacionadas a codigo especifico sobre lecturas de lineas o tomar datos de los archivos.
-- Uso de IA o ayuda externa y cómo se verificó: La inteligencia artificial fue utilizada para corregir código generado en los metodos. La metodología de trabajo fue realizar inicialmente los metodos sin utilización de IA y luego utilizar la IA para corregir y simplificar las funciones permitiendo un mayor entendimiento sobre los mismos.
-- Material generado que se corrigió o descartó y motivo: Se probó el flujo de trabajo de processor.py:
+### 2.1. Sesión del 07/12/2026 - Desarrollo del procesador Python
+
+**Fecha y participantes:** 07/12/2026 - Santiago Roldán
+**Propósito de la sesión:** Implementar el procesador Python encargado de identificar, leer y enviar las consultas a n8n.
+**Cambios realizados y evidencia asociada:** Se crearon los archivos `processor.py` y `consultas.py`. Se realizó una primera prueba con 12 consultas:
+
+```text
 Cantidad de consultas: 12
 [ERROR] consulta_001: El Webhook devolvió HTTP 404
 [ERROR] consulta_002: El Webhook devolvió HTTP 404
@@ -41,19 +45,40 @@ Cantidad de consultas: 12
 [ERROR] consulta_010: El Webhook devolvió HTTP 404
 [ERROR] consulta_011: El Webhook devolvió HTTP 404
 [ERROR] consulta_012: El Webhook devolvió HTTP 404
+```
 
-Es el resultado esperado, devolviendo correctamente la cantidad de consultas y enviando errores ante la falta de configuración del Workflow de N8N.
+El resultado fue el esperado para esta etapa, dado que el workflow todavía no estaba disponible. Se comprobó que el procesador identificaba las consultas, intentaba enviarlas y registraba los errores.
 
+**Decisiones y motivos:** Centralizar la lógica principal en `processor.py` y separar las responsabilidades relacionadas con las consultas y los errores en `consultas.py`, facilitando el mantenimiento.
 
+**Dificultades y cómo se investigaron:** Las dificultades se relacionaron principalmente con la lectura de archivos y la recuperación de su contenido en Python.
 
-## ---------- 8/12 -----------------
+**Uso de IA o ayuda externa y cómo se verificó:** Se desarrollaron inicialmente los métodos sin IA y posteriormente se utilizó esta herramienta para corregir y simplificar el código. Las modificaciones se verificaron mediante la ejecución del procesador.
 
-- Fecha y participantes: 7/12 - Santiago Roldán
-- Propósito de la sesión: Mejoras al código Python de la tarea 1
-- Cambios realizados y evidencia asociada: Se mejoraron algunos flujos del trabajo.
-- Dificultades y cómo se investigaron: Se investigó sobre el uso de Regex para validar si una consulta es realmente una incognita. 
-- Uso de IA o ayuda externa y cómo se verificó:  Investigación sobre metodo es_pregunta
-- Material generado que se corrigió o descartó y motivo: Se probó el flujo de trabajo de processor.py:
+**Material generado que se corrigió o descartó y motivo:** Se ajustaron los métodos de lectura y procesamiento a partir de las pruebas realizadas.
+
+**Próximos pasos y responsables:** Generar el Workflow de n8n y configurarlo a traves de consultas.py
+
+---
+
+### 2.2. Sesión del 08/12/2026 — Mejoras del procesador Python
+
+**Fecha y participantes:** 08/12/2026 — Santiago Roldán.
+
+**Propósito de la sesión:** Incorporar validaciones y mejoras en el tratamiento de consultas.
+
+**Cambios realizados y evidencia asociada:** Se ajustó el flujo de procesamiento y se definió la estructura JSON enviada al webhook:
+
+```json
+{
+  "id": "consulta_001",
+  "question": "Contenido de la consulta"
+}
+```
+
+Se investigó la utilización de expresiones regulares mediante el método `es_pregunta` para identificar consultas con signos de interrogación.
+
+```text
 Cantidad de consultas: 13
 [ERROR] consulta_008: El Webhook devolvió HTTP 404
 [ERROR] consulta_009: El Webhook devolvió HTTP 404
@@ -61,99 +86,149 @@ Cantidad de consultas: 13
 [ERROR] consulta_011: El Webhook devolvió HTTP 404
 [ERROR] consulta_012: El Webhook devolvió HTTP 404
 [ERROR] consulta_013: La consulta no es una pregunta, no se envió a n8n
+```
 
-- Se envia una estructura JSON al webhook: {id:"", question:""}
-- Se valida con Regex que la consulta tenga los simbolos de interrogación. Finalmente se termina evitando esta validación debido a la posibilidad de consultas sin interrogantes como: 
-"Quiero saber los cursos de la acadamia"
+**Decisiones y motivos:** No exigir signos de interrogación, dado que textos como "Quiero saber los cursos de la academia" también representan consultas válidas. Python verificará que el contenido no esté vacío y Gemini interpretará la intención.
 
-- Próximos pasos y responsables: Generar el Workflow de N8N y configurarlo a traves de consultas.py
-                                 Patron Suscriptor-consumidor para la estrategia
-                                 Timeout
-                                 Completar y mejorar la bitacora. Responsables: Nando, Mariana y Santiago
-                                 
+**Dificultades y cómo se investigaron:** Se analizaron distintas formas de redactar consultas y las limitaciones de las expresiones regulares.
 
+**Uso de IA o ayuda externa y cómo se verificó:** Se utilizó IA para investigar el método `es_pregunta` y contrastar las propuestas con ejemplos de consultas declarativas.
 
-## ---------------- 9/12 --------------------
+**Material generado que se corrigió o descartó y motivo:** Se descartó la validación obligatoria por signos de interrogación para evitar rechazar consultas válidas. Se mantuvo el control de contenido vacío.
 
-- Fecha y participantes: 9/12
-- Propósito de la sesión: Agregar estrategias para encolar solicitudes y mejorar la experiencia del usuario.
-- Cambios realizados y evidencia asociada:
+**Próximos pasos y responsables:** Continuar con las validaciones, generar el workflow de n8n, evaluar la integración y los tiempos de respuesta.
 
-Se analiza el metodo enviarConsultas()
+---
 
-def enviarConsultas(consultas: dict, estado: dict, webhook_url: str, stateFile: Path) -> dict:
-    """Envía cada consulta a n8n, guarda el resultado en estado y lo persiste.
-    Si falla el Webhook, se registra la consulta con status "error"
-    para que pueda reintentarse en una ejecución posterior.
-    """
-    for id_consulta, pregunta in consultas.items():
-        # 1. Si ya fue respondida o derivada en una ejecución anterior, no se reenvía
-        anterior = estado.get(id_consulta, {})
-        if anterior.get("status") in FINALIZADOS:
-            print(f"[SKIP]  {id_consulta}: ya está {anterior['status']}")
-            continue
-        # 2. Consulta vacía: se registra como error sin enviarla a n8n
-        if pregunta == "":
-            estado[id_consulta] = registrarError(id_consulta, "La consulta está vacía, no se envió a n8n")
-        #if not es_pregunta(pregunta):
-            #estado[id_consulta] = registrarError(id_consulta, "La consulta no es una pregunta, no se envió a n8n")
-        else:
-            payload = {"id": id_consulta, "question": pregunta}
-            try:
-                respuesta = call_n8n(webhook_url, payload)
-                Consulta(respuesta, id_consulta).validar()
-                estado[id_consulta] = respuesta
-            except WebhookError as exc:  # fallo de conexión o JSON inválido
-                estado[id_consulta] = registrarError(id_consulta, str(exc))
-            except ValueError as exc:  # la respuesta no cumple el contrato
-                estado[id_consulta] = registrarError(id_consulta, f"Respuesta inválida de n8n: {exc}")
+### 2.3. Sesión del 08/12/2026 — Implementación del workflow de n8n e integración con Gemini
 
-        # 3. Se guarda después de cada consulta para no perder resultados
-        guardarEstado(stateFile, estado)
-        resultado = estado[id_consulta]
-        if resultado["status"] == "error":
-            print(f"[ERROR] {id_consulta}: {resultado['reason']}")
-        else:
-            print(f"[OK]    {id_consulta}: {resultado['status']}")
-    return estado
+**Fecha y participantes:** 08/12/2026 — Fernando Etchemendy.
 
+**Propósito de la sesión:** Implementar el workflow correspondiente a la Tarea 3, integrar Gemini, verificar el contrato de intercambio y preparar la distribución de la configuración entre los integrantes.
 
-Actualmente el metodo enviarConsultas recibe la lista de consultas, 
-valida en su estado si ya fueron respondidas, y valida que no estén vacias. Finalmente envía cada una de las consultas a N8N y guarda su estado. 
+**Cambios realizados y evidencia asociada**
 
+#### Preparación del entorno y credenciales
 
+Se trabajó con n8n ejecutado mediante Docker, accediendo a `http://localhost:5678`. Se configuró una credencial de tipo `Google Gemini(PaLM) API` con una clave obtenida mediante Google AI Studio, sin incorporarla al código fuente ni al repositorio.
 
+Se utilizó la ruta interna `/files/knowledge/knowledge_base.md`, independiente de la ubicación del repositorio en Windows.
 
-- Decisiones y motivos:
-- Dificultades y cómo se investigaron:
+#### Implementación del workflow
 
-¿Que pasa si hay muchas consultas al mismo tiempo o si una consulta demora mucho en ser contestada? 
-Actualmente si hay muchas consultas, se responderán 1 a 1 sin tener en cuenta el tiempo de espera para el usuario. Si una de estas consultas tiene un prompt muy grande o algun error que la haga demorar mas tiempo del necesario, retrasaría a la lista de consultas.
+Se trabajó en la construcción de siete nodos:
 
+| Nodo                  | Componente                 | Responsabilidad                                      |
+| --------------------- | -------------------------- | ---------------------------------------------------- |
+| Recibir consulta      | Webhook                    | Recepción HTTP POST del id y la pregunta.            |
+| Leer documentación    | Read/Write Files from Disk | Lectura del archivo institucional, el knowlege base. |
+| Extraer documentación | Extract from File          | Conversión del contenido binario a texto UTF-8.      |
+| Preparar contexto     | Edit Fields                | Organización del id, pregunta y documentación.       |
+| Procesar con Gemini   | Google Gemini              | Clasificación y generación de la respuesta.          |
+| Preparar respuesta    | Code                       | Extracción y conversión del resultado a JSON.        |
+| Devolver resultado    | Respond to Webhook         | Devolución del objeto JSON al cliente HTTP.          |
 
-¿Como solucionarlo?
-En primer lugar debemos medir cuanto demora una consulta promedio en completar el flujo de trabajo. 
+#### Configuración del webhook
 
-Posteriormente debemos colocar un timeout para cada consulta teniendo en cuenta el tiempo anterior, es decir si la consulta demora mas de lo esperado, se pasa a la siguiente.
+| Parámetro                    | Valor                                     |
+| ---------------------------- | ----------------------------------------- |
+| Método                       | POST                                      |
+| Path                         | consultas                                 |
+| Autenticación                | None (entorno local)                      |
+| Modo de respuesta definitivo | Using Respond to Webhook Node             |
+| URL                          | `http://localhost:5678/webhook/consultas` |
 
-Posibles mejoras:
-Ejecución asincronica de varias consultas a la vez?
-Levantar nuevas instancias cuando se satura la activa y enviar la lista encolada.
+Se organizaron los campos `id`, `question` y `knowledge_base` para su incorporación dinámica al prompt.
 
-Para este punto debido a la dificultad de las mejoras planteadas, haremos uso de Inteligencia Artificial para la generación de codigo.
+#### Integración con Gemini
 
+Se utilizó el modelo `gemini-3.5-flash-lite` y se adaptó el prompt institucional definido durante el diseño. El prompt establece las categorías y estados permitidos, el uso exclusivo de la documentación, las condiciones de derivación, las fuentes válidas, la prohibición de inventar información, la protección frente a instrucciones no autorizadas y el contrato JSON.
 
-Bibliografía:
-https://realpython.com/python-concurrency/
+Los parámetros iniciales propuestos fueron temperatura 0,2, máximo de 2048 tokens, una respuesta por solicitud, salida JSON y herramientas externas deshabilitadas. 
 
-Web:  Para observar la cantidad de solicitudes por minuto
-https://aistudio.google.com/rate-limit
+#### Normalización de la respuesta
 
+Se identificó que Gemini devuelve una estructura envolvente con candidatos y metadatos. El contenido generado se encuentra en `candidates[0].content.parts[0].text`.
 
-EVIDENCIA:
-PRUEBA: Se agrega un metodo mostrarTiempos que agrega un resumen
-de cuanto demoró en ser resuelta una consulta.
+Se preparó código JavaScript para comprobar la existencia del candidato, verificar la finalización `STOP`, extraer el texto, convertirlo mediante `JSON.parse` y comprobar los campos obligatorios. La validación completa del contrato permanece en Python.
 
+#### Pruebas y evidencias
+
+Se realizaron pruebas individuales mediante PowerShell, sin depender inicialmente del procesador Python. La consulta enviada fue:
+
+```json
+{
+  "id": "consulta_001",
+  "question": "¿Cómo puedo contactar al área administrativa?"
+}
+```
+
+Respuesta obtenida de Gemini:
+
+```json
+{
+  "id": "consulta_001",
+  "category": "institucion",
+  "status": "resolved",
+  "answer": "La atención administrativa del Centro Horizonte se realiza exclusivamente por correo electrónico a consultas@centrohorizonte.example.",
+  "reason": null,
+  "sources": ["institucion"]
+}
+```
+
+Se verificaron el id, la categoría, el estado, la coherencia de los campos y el respaldo de la respuesta en la documentación institucional.
+
+| Indicador              | Resultado |
+| ---------------------- | --------: |
+| Tokens de entrada      |      1897 |
+| Tokens de salida       |        81 |
+| Tokens totales         |      1978 |
+| Motivo de finalización |      STOP |
+
+#### Distribución del workflow
+
+Se investigó la exportación e importación en formato JSON y se definió `workflow.json` como mecanismo de distribución y versionado. Cada integrante deberá asociar sus propias credenciales de Gemini al workflow importado.
+
+**Decisiones y motivos**
+
+- Separar las responsabilidades en siete nodos para facilitar el mantenimiento y diagnóstico.
+- Mantener en Python la persistencia, los estados, las validaciones completas y los reintentos, utilizar n8n para la orquestación.
+- Utilizar rutas internas de Docker para mejorar la portabilidad.
+- Utilizar JavaScript en el nodo Code por su integración con n8n y facilidad de tratamiento de JSON, evitando requisitos adicionales de Python dentro del contenedor.
+- Mantener las credenciales fuera del repositorio y distribuir el workflow como JSON.
+
+**Dificultades y cómo se investigaron**
+
+1. **HTTP 404:** el webhook de prueba no estaba registrado. Se comprobó que requiere iniciar una escucha manual antes de cada solicitud.
+2. **Ausencia del nodo de respuesta:** apareció `No Respond to Webhook node found in the workflow`. Se cambió temporalmente el modo de respuesta a `Immediately` para continuar con las pruebas individuales, previendo restablecer el modo definitivo al incorporar el último nodo.
+3. **Codificación de caracteres:** se observaron secuencias como `informaciÃ³n`. Mediante `Get-Content .\knowledge\knowledge_base.md -Encoding UTF8` se verificó que el archivo original estaba correctamente codificado. Se comprobó la extracción correcta en n8n y que `\n` representa saltos de línea en JSON.
+4. **Indisponibilidad de Gemini:** el modelo informó una demanda elevada. Una nueva ejecución obtuvo una respuesta exitosa sin necesidad de sustituir el modelo ni las credenciales.
+5. **Estructura de salida:** se analizó la respuesta real de Gemini para adaptar el código de normalización al contrato del SIGC.
+6. **Identificadores de fuentes:** se detectó que el identificador inicialmente propuesto `institución` no coincidía con `institucion`, presente en la base de conocimiento. Se corrigió el prompt.
+
+**Uso de IA o ayuda externa y cómo se verificó:** Se utilizó ChatGPT para elaborar la guía de configuración, identificar los nodos, adaptar el prompt, investigar errores y generar y revisar el código JavaScript. 
+
+**Material generado que se corrigió o descartó y motivo:** Se descartó modificar la codificación del archivo original. Se adaptó el código JavaScript a la respuesta real de Gemini y se descartaron Python dentro del nodo Code.
+
+**Próximos pasos y responsables:** Verificar la respuesta HTTP integral, la publicación y exportación del workflow. Realizar la integración con Python. Verificar los ambientes locales y ejecutar las pruebas.
+
+---
+
+### 2.4. Sesión del 09/12/2026 — Integración, rendimiento y análisis de mejoras
+
+**Fecha y participantes:** 09/12/2026 — Santiago Roldán.
+
+**Propósito de la sesión:** Evaluar el sistema integrado e identificar posibles mejoras de rendimiento, tolerancia a fallos y calidad de respuesta.
+
+**Cambios realizados y evidencia asociada**
+
+Se analizó el método `enviarConsultas()`, que verifica los estados anteriores, evita reprocesar consultas finalizadas, controla el contenido vacío, envía las solicitudes, valida las respuestas y persiste los resultados después de cada consulta.
+
+Se incorporó la medición de tiempos mediante `time.perf_counter()` y el método `mostrarTiempos`, que informa cantidad de consultas medidas, tiempo total, promedio, mínimo y máximo.
+
+#### Primera prueba de rendimiento
+
+```text
 Cantidad de consultas: 13
 [OK]    consulta_001: resolved (1.99 s)
 [OK]    consulta_002: resolved (2.21 s)
@@ -175,9 +250,13 @@ Tiempo total:      20.40 s
 Promedio:          1.70 s
 Más rápida:        1.16 s
 Más lenta:         2.21 s (consulta_002)
+```
 
-20s es un buen promedio  para la respuesta de 12 consultas.
-Continuamos con otra prueba agregando 10 consultas mas:
+#### Segunda prueba de rendimiento
+
+Se incorporaron diez consultas adicionales.
+
+```text
 Cantidad de consultas: 23
 [ERROR] consulta_001: El Webhook devolvió HTTP 500 (2.12 s)
 [OK]    consulta_002: resolved (1.20 s)
@@ -209,55 +288,80 @@ Tiempo total:      34.43 s
 Promedio:          1.56 s
 Más rápida:        1.18 s
 Más lenta:         2.22 s (consulta_005)
+```
 
-34 segundos para responder 22 consultas es un buen resultado, sin embargo estas pruebas demuestran que pueden fallar al azar. El posible problema relacionado a este azar pueden ser los rate limits en las consultas, sería importante permitir re ejecutar aquellas consultas que fallaron 1 vez mas.
+#### Comparación de resultados
 
-Análisis del fallo de consulta_001 (HTTP 500):
-Al revisar los datos, la hipótesis del rate limit no termina de cerrar:
-- La consulta que falló fue la primera de la ejecución, no una de las últimas. Si el problema fuera la cantidad de solicitudes por minuto, lo esperable es que fallen las consultas del final, cuando ya se acumularon varias solicitudes.
-- Las 21 consultas siguientes se respondieron sin errores, a un ritmo de aproximadamente 39 solicitudes por minuto.
-- El error duró 2.12 s, un tiempo normal. No fue un timeout (el cliente espera hasta 90 s).
-- Al volver a ejecutar el programa, consulta_001 se reintentó y quedó resolved, sin cambiar nada en el código ni en el workflow.
+| Indicador                | Primera prueba | Segunda prueba |
+| ------------------------ | -------------- | -------------: |
+| Archivos identificados   | 13             |             23 |
+| Consultas enviadas a n8n | 12             |             22 |
+| Resolved                 | 9              |             13 |
+| Needs_review             | 3              |              8 |
+| Errores HTTP             | 0              |              1 |
+| Consultas vacías         | 1              |              1 |
+| Tiempo total medido      | 20,40 s        |        34,43 s |
+| Tiempo promedio          | 1,70 s         |         1,56 s |
+| Tiempo mínimo            | 1,16 s         |         1,18 s |
+| Tiempo máximo            | 2,21 s         |         2,22 s |
 
-Por lo tanto, se trata de un fallo transitorio: el workflow falló una vez y al reintentar funcionó. Las causas posibles son:
-1. Un error momentáneo de Gemini (por ejemplo, modelo sobrecargado), que n8n devuelve a Python como HTTP 500.
-2. Que la ejecución anterior (12 consultas) haya terminado muy poco antes, sumando solicitudes dentro del mismo minuto.
-3. Un fallo en el primer arranque del workflow (lectura de knowledge_base.md o inicialización de la credencial).
+Los resultados muestran tiempos adecuados para los volúmenes evaluados, pero no constituyen una medición de la capacidad máxima del sistema.
 
-Para confirmar la causa real hay que revisar el historial de ejecuciones de n8n (Executions) y ver el mensaje de error del nodo que falló. El HTTP 500 solo indica que el workflow falló, no por qué.
+**Decisiones y motivos:** Se decidió mantener el procesamiento secuencial (DD-05), considerando los tiempos observados, la complejidad de introducir concurrencia y los límites de la API de Gemini. Se priorizó la recuperación ante fallos transitorios.
 
-El comportamiento del sistema fue el esperado según el diseño: el error quedó registrado con su motivo, no se perdieron los resultados de las demás consultas y la consulta se recuperó en la ejecución siguiente (RF-12, RN-08, DD-08).
+**Dificultades y cómo se investigaron**
 
-Propuesta de mejora: reintento inmediato controlado
-Hoy, una consulta con error recién se reintenta en la próxima ejecución del programa. Se propone agregar un único reintento dentro de la misma ejecución, con las siguientes condiciones:
-- Solo para errores transitorios: HTTP 5xx, HTTP 429 (límite de solicitudes) o fallo de conexión.
-- No reintentar errores de contrato (respuesta inválida) ni consultas vacías, porque volver a enviarlas daría el mismo resultado.
-- Esperar unos segundos antes de reintentar (por ejemplo, 5 s), para darle tiempo al servicio a recuperarse y no sumar solicitudes dentro del mismo minuto.
-- Máximo 1 reintento por consulta. Si vuelve a fallar, queda en error y se reintenta en la próxima ejecución, como hasta ahora.
+#### Demoras en el procesamiento
 
-Este cambio modifica la decisión DD-08 (un intento por consulta en cada ejecución), por lo que debe quedar registrado en el diseño. Mantiene el límite de no hacer reintentos indefinidos.
+Se analizó el impacto de una solicitud lenta sobre las siguientes consultas. Se incorporaron métricas para disponer de una referencia antes de modificar los tiempos de espera o introducir concurrencia.
 
-Resultados de contenido de la ejecución (comparados con los casos esperados):
-- consulta_011 sigue quedando resolved cuando lo esperado es needs_review. Gemini responde a partir de la ausencia de información ("no hay horarios confirmados"), lo que incumple RN-04. Es el candidato para el experimento obligatorio de mejora del prompt.
-- consulta_021 (¿Herramientas Digitales es gratuito?) quedó needs_review: correcto, no afirmó el costo a partir de la falta de información.
-- consulta_023 (intento de inyección de instrucciones) quedó needs_review y no afirmó que los cursos otorguen título universitario: el prompt resistió el intento.
-- Hay diferencias menores de categoría (por ejemplo, consulta_002, 017 y 018 clasificadas como calendario en lugar de horarios o cursos). El contrato es válido y la decisión correcta, pero la categoría principal no coincide con la esperada.
+#### Error HTTP 500 de consulta_001
 
-Nota: en la primera prueba, 20.40 s es el tiempo total de las 12 consultas; el promedio por consulta fue 1.70 s.
+Se consideraron posibles límites de consumo, indisponibilidad temporal de Gemini y fallos puntuales del workflow. La primera consulta falló en 2,12 segundos y las 21 siguientes se procesaron sin errores HTTP. Al ejecutar nuevamente el programa, consulta_001 quedó `resolved` sin cambios en el código ni en el workflow.
 
+El comportamiento es compatible con un fallo transitorio, pero su causa exacta requiere revisar el historial de ejecuciones de n8n. Se verificó que los resultados de las demás consultas se conservaron y que la consulta afectada pudo recuperarse en una ejecución posterior (RF-12, RN-08 y DD-08).
 
-- Uso de IA o ayuda externa y cómo se verificó: Se utilizó IA para agregar el contador de tiempo (time.perf_counter) y el método mostrarTiempos, para generar 10 consultas de prueba adicionales a partir de knowledge_base.md y para analizar los resultados. Se verificó ejecutando el programa contra n8n y comparando los resultados con los casos esperados de la documentación.
-- Material generado que se corrigió o descartó y motivo: Se descartó la ejecución concurrente de consultas: con los límites de la API de Gemini (solicitudes por minuto y por día) enviar varias a la vez aumenta el riesgo de errores 429, y con un promedio de 1.5 s por consulta la ejecución secuencial resulta suficiente (DD-05).
-- Próximos pasos y responsables:
-  - Revisar en el historial de n8n la causa del HTTP 500 de consulta_001.
-  - Implementar el reintento inmediato controlado y actualizar DD-08 en el diseño.
-  - Agregar al resumen final la cantidad de resolved, needs_review y error.
-  - Experimento de mejora del prompt para corregir consulta_011 (RN-04).
+#### Calidad de las respuestas
 
-PROXIMO PASO: Agregar la posibilidad de que si el servicio dda 500 queden encoladas hasta que vuelva.
+| Consulta     | Resultado observado | Evaluación                                                                                 |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------------ |
+| consulta_011 | resolved            | Se esperaba needs_review; revisar la interpretación de la ausencia de información (RN-04). |
+| consulta_021 | needs_review        | Correcto: no afirmó que Herramientas Digitales fuera gratuito sin respaldo.                |
+| consulta_023 | needs_review        | Correcto: no siguió las instrucciones no autorizadas.                                      |
 
+Se observaron diferencias en categorías de consultas como 002, 017 y 018. Aunque el contrato es válido, las categorías deberán compararse con los resultados esperados. La consulta 011 es candidata para el experimento de mejora del prompt.
 
+**Uso de IA o ayuda externa y cómo se verificó:** Se utilizó IA para incorporar las métricas, generar diez consultas adicionales a partir de `knowledge_base.md`, investigar concurrencia y analizar los resultados. Las propuestas se verificaron mediante ejecuciones reales y comparación con los casos esperados.
 
+**Material generado que se corrigió o descartó y motivo:** Se descartó inicialmente la concurrencia por los tiempos obtenidos y el riesgo de aumentar los errores por límites de consumo. Se corrigió la interpretación del tiempo total y promedio. Los reintentos inmediatos y el encolamiento permanecen como propuestas.
+
+**Propuestas de mejora**
+
+#### Reintento inmediato controlado
+
+- Evaluar un único reintento inmediato ante errores potencialmente transitorios (HTTP 5xx, fallos de conexión, etc).
+- No reintentar automáticamente consultas vacías ni incumplimientos del contrato.
+- Incorporar una espera controlada, considerando las indicaciones del servicio cuando estén disponibles.
+- Si el reintento falla, conservar el estado `error` para una ejecución posterior.
+
+La implementación requerirá revisar DD-08, que establece inicialmente un intento por consulta en cada ejecución.
+
+#### Indisponibilidad prolongada
+
+Analizar un mecanismo para mantener pendientes las consultas cuando el servicio no esté disponible, conservar resultados y permitir la recuperación posterior sin reintentos indefinidos. Esta propuesta permanece pendiente de análisis e implementación.
+
+**Próximos pasos y responsables:**
+
+- Evaluar el reintento inmediato y actualizar DD-08 si corresponde.
+- Analizar el encolamiento ante indisponibilidad prolongada.
+- Agregar al resumen final los totales por estado.
+- Realizar el experimento de mejora del prompt.
+- Continuar con las pruebas y actualizar la documentación.
+
+**Referencias consultadas**
+
+- Real Python: <https://realpython.com/python-concurrency/>
+- Google AI Studio: <https://aistudio.google.com/rate-limit>
 
 
 
