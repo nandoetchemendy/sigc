@@ -2,6 +2,7 @@
 .env.*
 config.json
 data/*.json
+data/*.tmp
 !data/.gitkeep
 *.pyc
 __pycache__/
