@@ -1,127 +1,170 @@
-# Sistema inteligente de gestión de consultas — starter
+# SIGC — Sistema Inteligente de Gestión de Consultas
 
-Este paquete prepara el entorno de trabajo del Centro Horizonte, una institución ficticia. El equipo construirá el procesador Python y el workflow de n8n que utiliza Gemini para responder consultas con evidencia o derivarlas a revisión humana.
+Prototipo del proyecto integrador de UTEC para **Centro Horizonte**, una institución educativa ficticia. Lee consultas desde archivos de texto, las envía a un workflow de **n8n** que usa **Gemini** con la documentación institucional y, para cada una, guarda una **respuesta respaldada**, una **derivación a revisión humana** o un **error técnico** que se reintenta en la siguiente ejecución.
 
-## Por dónde empezar
+## Integrantes
 
-1. Consulten la consigna oficial y las tareas del proyecto en la plataforma.
-2. Consulten los [criterios de evaluación](criterios_evaluacion.md).
-3. Comiencen con las tareas de la plataforma y registren las decisiones del equipo. En «Preparar y verificar el entorno», sigan la [guía de inicio](guia_de_inicio.md).
-4. Durante el diseño, la implementación y las pruebas, consulten la [especificación técnica](especificacion_tecnica.md).
+- Mariana Calimaris
+- Santiago Roldán
+- Fernando Etchemendy
 
-La plataforma presenta el proyecto y sus tareas. La especificación define el intercambio de datos y los estados; la guía explica cómo preparar y comprobar las herramientas. Este README se actualizará para explicar cómo funciona y cómo se reproduce la solución del equipo.
+## Documentación
 
-## Qué incluye el paquete
-
-| Archivo o carpeta | Función |
+| Documento | Contenido |
 |---|---|
-| `compose.yaml` | Instancia local de n8n con versión fijada y volumen persistente |
-| `knowledge/knowledge_base.md` | Documentación sintética del Centro Horizonte |
-| `inbox/consulta_*.txt` | Doce consultas públicas de entrada |
-| `http_client.py` | Función `call_n8n` para el transporte HTTP |
-| `config.example.json` | Configuración local de ejemplo, sin claves |
-| `data/.gitkeep` | Carpeta para los archivos de ejecución locales |
-| `plantillas/` | Modelos vacíos de diseño, bitácora y pruebas |
-| `guia_de_inicio.md` | Preparación, verificaciones del entorno y diagnóstico |
-| `especificacion_tecnica.md` | Contrato JSON y política de estados requeridos para implementar y probar |
-| `criterios_evaluacion.md` | Rúbrica pública y evidencias evaluadas |
+| [Diseño](docs/diseno.md) | Recorrido de una consulta, responsabilidades, política de estados, contrato, prompt y decisiones |
+| [Bitácora](docs/bitacora.md) | Sesiones de trabajo, contribuciones de cada integrante, decisiones y uso de IA |
+| [Pruebas](docs/pruebas.md) | Casos funcionales y técnicos, resultados y comparación de la modificación |
+| [Manual del código](docs/manual_codigo.md) | Explicación de `processor.py`, la validación y los módulos extra |
+| [Presentación](presentacion/README.md) | Presentación y guion de la demostración |
+| [Guía de inicio](guia_de_inicio.md) · [Especificación técnica](especificacion_tecnica.md) · [Criterios](criterios_evaluacion.md) | Material oficial del starter |
 
-El equipo desarrollará `processor.py` y `workflow.json` siguiendo la consigna de la plataforma y la especificación técnica.
+## Cómo funciona
 
-Pueden usar las plantillas de `plantillas/` para crear los documentos de `docs/` al comenzar el primer hito. Si ya escribieron sus documentos, conserven ese trabajo. Las plantillas no son evidencias de trabajo hasta que el equipo las complete.
+```text
+inbox/*.txt → processor.py → POST {id, question} → n8n (lee knowledge_base.md) → Gemini
+            ← JSON {id, category, status, answer, reason, sources} ← n8n
+processor.py valida el contrato (consultas.py) → data/state.json
+```
 
-## Documentación de la solución del equipo
+1. `processor.py` lee `config.json` y el estado previo (`data/state.json`).
+2. Lee cada `inbox/*.txt`. El id es el nombre del archivo sin extensión.
+3. Saltea las consultas ya `resolved` o `needs_review`. Las vacías quedan en `error` sin enviarse.
+4. Envía las demás a n8n con `call_n8n`. El workflow lee la base completa, consulta a Gemini y devuelve un JSON.
+5. `consultas.py` valida campos, valores permitidos, id y coherencia entre `status`, `answer`, `reason` y `sources`.
+6. Guarda el resultado después de cada consulta. Los fallos técnicos quedan en `error` y se reintentan en la próxima ejecución, una vez por ejecución.
 
-Durante el proyecto, reemplacen esta sección con información concreta:
+| Estado | Significado |
+|---|---|
+| `resolved` | Gemini respondió con información explícita de la base y al menos una fuente |
+| `needs_review` | Información insuficiente, consulta ambigua, varias preguntas con alguna sin respuesta, fuera de alcance o gestión humana |
+| `error` | Fallo técnico registrado por Python (consulta vacía, conexión, HTTP, JSON inválido o contrato incumplido) |
 
-- Nombre del equipo e integrantes.
-- Qué construyeron y cómo recorre el sistema una consulta.
-- Cómo configurar e importar el workflow, seleccionar la credencial y ejecutar el procesador desde una copia limpia. Pueden enlazar la guía común para la instalación.
-- Cómo reproducir las pruebas y dónde consultar sus evidencias.
-- Decisiones, resultados y limitaciones, con enlaces a `docs/diseno.md`, `docs/bitacora.md` y `docs/pruebas.md`.
-- Presentación y demostración en `presentacion/README.md`.
+Detalle completo en el [manual del código](docs/manual_codigo.md).
 
-Antes de entregar, el README debe describir su solución y contener comandos que hayan comprobado.
-
-## Cómo funciona el procesador (en construcción)
-
-`processor.py` lee las consultas del inbox, las envía a n8n, valida cada respuesta y guarda el resultado en un archivo de estado.
-
-### Archivos involucrados
+## Archivos
 
 | Archivo | Rol |
 |---|---|
-| `processor.py` | Programa principal: lee consultas, las envía y guarda el estado |
-| `consultas.py` | Clase `Consulta`: valida que la respuesta de n8n cumpla el contrato |
-| `http_client.py` | `call_n8n`: envía la consulta al Webhook (provisto por el curso) |
-| `config.json` / `config.example.json` | URL del Webhook, carpeta del inbox y ruta del archivo de estado |
-| `data/state.json` | Diccionario de estados indexado por id (se crea al ejecutar) |
+| `processor.py` | Punto de entrada del flujo oficial |
+| `consultas.py` | Clase `Consulta`: validación del contrato |
+| `http_client.py` | `call_n8n` (provisto por el starter) |
+| `workflow.json` | Workflow de n8n exportado, con el prompt (sin credenciales) |
+| `compose.yaml` | n8n 2.46.5 con la base montada en solo lectura |
+| `config.example.json` | Configuración de ejemplo, sin secretos |
+| `knowledge/knowledge_base.md` | Documentación institucional sintética |
+| `inbox/consulta_*.txt` | Las 12 consultas oficiales y la consulta vacía 013 |
+| `estres.py`, `inbox-pro/` | *Extra:* prueba de estrés (secuencial o con hilos), con tiempos y un reintento |
+| `chatbot.py` | *Extra:* preguntas por consola |
+| `menu.py` | *Extra:* menú que agrupa el flujo oficial, el estrés y el chatbot |
+| `tests/pruebas_locales.py` | Pruebas técnicas automáticas con un n8n simulado |
 
-### Recorrido de una ejecución
+## Requisitos
 
-1. **Configuración** — `getConfig()` lee `config.json`; si no existe, usa `config.example.json`.
-2. **Carga del estado** — `cargarEstado()` lee `data/state.json`.
-   - Si todavía no existe, empieza con un diccionario vacío `{}`.
-   - Si está corrupto (JSON inválido o no es un diccionario), el programa muestra el error y termina con código 1 **sin modificar el archivo**.
-3. **Lectura del inbox** — `getConsultas()` recorre `inbox/*.txt` y arma `{id: pregunta}`. El id es el nombre del archivo sin extensión (`consulta_001.txt` → `consulta_001`).
-   - Si el inbox está vacío, muestra "Inbox vacío" y termina sin enviar solicitudes.
-4. **Envío y validación** — `enviarConsultas()`, por cada consulta:
-   - si en el estado ya figura como `resolved` o `needs_review`, se saltea (`[SKIP]`);
-   - si el archivo está vacío, se registra como `error` **sin enviarlo** a n8n;
-   - si no, envía `{"id", "question"}` a n8n con `call_n8n` y valida la respuesta con `Consulta(respuesta, id).validar()`;
-   - si la respuesta es válida, se guarda tal cual en `estado[id]`.
-5. **Persistencia** — `guardarEstado()` escribe `data/state.json` **después de cada consulta**, para no perder resultados si el programa se interrumpe. Crea la carpeta `data/` si no existe.
+- Docker con Compose v2 (o Docker Desktop).
+- Python 3.11 o posterior. Solo usa la biblioteca estándar.
+- Una clave gratuita de Gemini API ([Google AI Studio](https://aistudio.google.com/apikey)).
 
-### Manejo de errores
+## Configuración desde una copia limpia
 
-Un error es un fallo técnico, no una decisión del modelo. Se registra como `{"id", "status": "error", "reason"}` con un motivo comprensible, y el resto del estado se conserva.
-
-| Situación | Motivo registrado |
-|---|---|
-| Consulta vacía | "La consulta está vacía, no se envió a n8n" |
-| Fallo de conexión, HTTP de error o JSON inválido (`WebhookError`) | El mensaje de `call_n8n`, p. ej. "El Webhook devolvió HTTP 404" |
-| Respuesta que no cumple el contrato (`ValueError` de `Consulta`) | "Respuesta inválida de n8n: …" con las reglas incumplidas |
-
-Las consultas en `error` se reintentan en la **siguiente ejecución**, una sola vez por ejecución (no hay ciclo de reintentos).
-
-### Ejemplo de salida
-
-```text
-Cantidad de consultas: 4
-[SKIP]  consulta_001: ya está resolved
-[ERROR] consulta_002: La consulta está vacía, no se envió a n8n
-[ERROR] consulta_003: El Webhook devolvió HTTP 404
-[OK]    consulta_004: needs_review
-```
-
-### Validaciones de la respuesta (`Consulta`)
-
-- Están los seis campos (`id`, `category`, `status`, `answer`, `reason`, `sources`) y ninguno más.
-- `id` coincide con el enviado.
-- `category`, `status` y cada fuente de `sources` tienen valores permitidos; `sources` no tiene repetidos.
-- Coherencia: `resolved` → `answer` con texto, `reason` null y al menos una fuente; `needs_review` → `answer` null y `reason` con texto.
-
-### Ejecutar
+En PowerShell, desde la carpeta que contiene `compose.yaml`:
 
 ```powershell
-docker compose up -d --wait     # n8n con el workflow activo
-python processor.py
+# 1. Iniciar n8n
+docker compose up -d --wait
+docker compose ps
 ```
 
-### Estado de la implementación
+2. Abrir <http://localhost:5678> y crear la cuenta local de n8n.
+3. **Credenciales → Add credential → Google Gemini (PaLM) API** y pegar la clave propia. La clave queda solo en n8n.
+4. **Workflows → Import from File →** `workflow.json`.
+5. Abrir el nodo **Procesar con Gemini** y seleccionar la credencial propia (la del archivo exportado no existe en otra instancia).
+6. **Publicar/activar** el workflow. La URL de producción es `http://localhost:5678/webhook/consultas`.
+7. Verificar la base montada:
 
-- [x] No reenviar consultas `resolved` o `needs_review` en ejecuciones posteriores.
-- [x] Registrar como `error` una respuesta que no pase la validación.
-- [x] Archivo de estado corrupto: informar el problema sin sobrescribirlo.
-- [x] Consulta vacía: registrarla como `error` sin enviarla.
-- [x] Inbox vacío: terminar sin enviar solicitudes.
-- [ ] Workflow de n8n publicado en `/webhook/consultas` (hoy responde 404).
-- [ ] Ejecución completa con las 12 consultas del inbox y evidencias en `docs/pruebas.md`.
+   ```powershell
+   docker compose exec n8n ls -l /files/knowledge/knowledge_base.md
+   ```
 
+8. Crear la configuración local (está en `.gitignore`):
 
+   ```powershell
+   Copy-Item config.example.json config.json
+   ```
 
+   | Clave | Uso | Valor de ejemplo |
+   |---|---|---|
+   | `webhook_url` | URL de producción del Webhook | `http://127.0.0.1:5678/webhook/consultas` |
+   | `inbox_dir` | Carpeta de consultas | `inbox` |
+   | `state_file` | Archivo de estado | `data/state.json` |
+   | `inbox_pro_dir`, `state_pro_file` | Solo para `estres.py` | `inbox-pro`, `data/state_pro.json` |
+   | `espera_reintento_segundos` | Espera antes del reintento de `estres.py` | `60` |
 
+   Si `config.json` no existe, el procesador usa `config.example.json` y avisa.
 
+## Ejecución
 
-#Tarea 1: Entorno Python (Avances Santiago) 7/12
-Se crea el archivo Processor.py, en dicho archivo se encuentran los metodos getConsultas 
+```powershell
+python processor.py          # flujo oficial
+python menu.py               # menú: oficial, estrés secuencial, estrés con 2 hilos, chatbot
+python estres.py 2 --cero    # estrés con 2 hilos desde cero (solo borra data/state_pro.json)
+python chatbot.py            # preguntas por consola; "salir" para terminar
+```
+
+Ejemplo de salida del flujo oficial:
+
+```text
+Cantidad de consultas: 13
+[OK]    consulta_001: resolved
+...
+[OK]    consulta_012: needs_review
+[ERROR] consulta_013: La consulta está vacía, no se envió a n8n
+```
+
+Si se vuelve a ejecutar, las consultas finalizadas aparecen como `[SKIP]` y solo se reenvían las que están en `error`.
+
+Para detener n8n: `docker compose stop`. No usen `docker compose down -v`, porque borra el volumen con la cuenta, las credenciales y el workflow.
+
+## Reproducir las pruebas
+
+**Pruebas técnicas** (no necesitan n8n ni Gemini; trabajan sobre copias temporales):
+
+```powershell
+python -m unittest tests.pruebas_locales -v
+```
+
+Resultado esperado: `Ran 17 tests … OK`. Cubren inbox vacío, consulta vacía, persistencia entre ejecuciones, ID nuevo, contrato incumplido, estado corrupto, fallo de conexión y recuperación, reintento controlado, configuración inválida, estrés con hilos y chatbot.
+
+**Pruebas funcionales** (con n8n y Gemini):
+
+```powershell
+Rename-Item data\state.json state_anterior.json -ErrorAction SilentlyContinue   # línea de base nueva
+python processor.py
+python processor.py          # 2da ejecución: todo [SKIP] salvo errores
+```
+
+Comparen `data/state.json` con los resultados esperados de [docs/pruebas.md](docs/pruebas.md), sección 2.2.
+
+**Estado corrupto (manual, sobre una copia):**
+
+```powershell
+Copy-Item data\state.json data\state_respaldo.json
+Set-Content data\state.json '{"roto": ' -Encoding utf8
+python processor.py          # ERROR: ... corrupto, y el archivo no cambia
+Move-Item data\state_respaldo.json data\state.json -Force
+```
+
+**Fallo de n8n y recuperación:** `docker compose stop` → `python processor.py` (las pendientes quedan en `error`) → `docker compose up -d --wait` → `python processor.py` (se recuperan; las finalizadas no se reenvían).
+
+## Limitaciones conocidas
+
+- **Calidad del modelo:** consulta_011 ("¿Habrá cursos presenciales en enero de 2027?") se resolvió cuando debía derivarse. Además, Gemini confunde a veces las categorías `horarios` y `calendario`. Python valida la forma del contrato, no la veracidad.
+- **Cuota de Gemini:** con muchas consultas o con hilos aparecen HTTP 500 (36 de 48 en la prueba de estrés). El flujo oficial es secuencial y los errores se recuperan volviendo a ejecutar.
+- **Reintentos manuales:** el flujo oficial hace un intento por consulta y por ejecución. Hay que volver a ejecutar para recuperar los errores.
+- **Comparación pendiente:** la reejecución de las 12 consultas después de la modificación no pudo hacerse con Gemini el 14/12 (n8n detenido). Ver [docs/pruebas.md](docs/pruebas.md), sección 5.5.
+- El chatbot no conserva el contexto de la conversación: cada pregunta se procesa sola.
+- Solo datos sintéticos. No se envían correos ni se responde a personas reales.
+
+## Seguridad
+
+`config.json`, `data/*.json`, `.env` y archivos de claves están en `.gitignore`. `workflow.json` contiene solo la **referencia** a la credencial (id y nombre), sin la clave. No se publican el volumen de n8n ni el estado local.
