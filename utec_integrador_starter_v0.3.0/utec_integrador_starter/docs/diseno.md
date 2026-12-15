@@ -1,6 +1,6 @@
 # Diseño de la solución — SIGC
 
-Resumen del diseño. El análisis completo (requisitos, especificaciones y diagramas) está en el documento del proyecto (Word).
+Resumen del diseño. El análisis completo (requisitos, especificaciones y diagramas) está en el [documento del proyecto](../presentacion/SIGC_Documentacion_Proyecto.docx).
 
 ## 1. Problema y alcance
 
