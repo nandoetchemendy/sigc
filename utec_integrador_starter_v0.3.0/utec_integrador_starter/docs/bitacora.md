@@ -62,6 +62,14 @@
 - **Trabajo:** se agregó al prompt del workflow de n8n la regla *"Si la consulta pregunta por la existencia futura de algo y la documentación solo indica que no hay información publicada, utilizá needs_review"*.
 - **Resultado:** consulta_011 pasó a `needs_review` (E4). Se conserva la modificación (ver `docs/pruebas.md`, sección 5).
 
+### 14/12 — Presentación, videos y revisión de la entrega (Fernando Etchemendy)
+
+- **Trabajo:** grabación de los videos del flujo oficial y de los extras, y revisión de la entrega contra la consigna y los criterios de evaluación. Se enlazó el documento del proyecto desde `docs/diseno.md`. Se actualizó la presentación, que pasó de 8 a 11 diapositivas: se reformuló la del problema, se agregaron las de decisiones propias, de la regla del prompt para la consulta_011 y de cómo trabajamos (con el cronograma de plan y avance real), y el cierre pasó a mostrar lo que aprendimos.
+- **Decisiones:** en la diapositiva de decisiones se dejaron solo las que tomó el equipo, sin las que ya fijaba la consigna. No se atribuyen los HTTP 500 a los hilos, porque su cantidad varía según la disponibilidad de Gemini.
+- **Dificultades:** la revisión mostró que el `workflow.json` del repositorio era anterior al ajuste del prompt. Mariana subió el workflow actualizado.
+- **IA:** Claude para contrastar el repositorio con la consigna y los criterios, y para editar la presentación. Cada corrección se aprobó una por una, comparando el texto anterior y el nuevo, y se descartaron o corrigieron varias propuestas (por ejemplo, decisiones que no eran del equipo).
+- **Próximos pasos:** entrega y defensa el 15/12 (todo el equipo).
+
 ## 3. Contribuciones
 
 | Integrante | Contribuciones |
