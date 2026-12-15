@@ -150,14 +150,25 @@ En E2, consulta_001 falló con HTTP 500 y en la prueba de estrés 36 de 48 consu
 | Duración ante fallos | Sin esperas | Agrega la espera configurada (60 s) | Código |
 | Las 12 consultas con Gemini | E1: 12/12 sin errores técnicos; E2: 11/12 (500 en 001) | **Pendiente de reejecución** (n8n detenido el 14/12) | — |
 
-### 5.4. Decisión
+### 5.4. Resultado de la evaluación
 
-**Se conservó la modificación en el módulo de estrés y se descartó en el flujo oficial.**
+**La modificación funciona y es útil:** recupera los fallos transitorios en la misma ejecución, sin intervención (PT-07a). Ante un fallo persistente no genera ciclos: hace un solo reintento y deja la consulta en `error` (PT-07b). El fallo que resuelve es real: ocurrió en el flujo oficial (consulta_001, E2) y en la prueba de estrés.
 
-- En el flujo oficial, con 12 consultas, el fallo transitorio se recupera igual en la siguiente ejecución (E3, PT-03c). La espera de 60 s alarga cada ejecución con fallos y agrega complejidad sin cambiar el resultado final. Se mantiene DD-08: un intento por ejecución.
-- En las pruebas de estrés, con decenas de consultas y ráfagas de HTTP 500, el reintento tras una espera sí aporta: recupera los fallos transitorios sin intervención (PT-07a) y no genera ciclos (PT-07b).
+**Sin el reintento**, la consulta afectada queda en `error` y solo se recupera si alguien vuelve a ejecutar el programa (PT-03c, E3). El resultado final es el mismo **únicamente** si se hace esa segunda ejecución manual.
 
-### 5.5. Pendientes para cerrar la comparación
+### 5.5. Decisión
+
+**El reintento se mantuvo en `estres.py` y no se incorporó, por ahora, al flujo oficial.** Fue una decisión de **simplicidad**, no un descarte por falta de utilidad: se priorizó que `processor.py` tuviera el mínimo de funciones necesarias para la consigna y fuera fácil de explicar por todo el equipo, manteniendo DD-08 (un intento por ejecución).
+
+| A favor de incorporarlo al flujo oficial | En contra |
+|---|---|
+| Recupera fallos transitorios sin volver a ejecutar | Agrega código al procesador oficial |
+| Hace más robusta la demostración ante un HTTP 500 puntual | Agrega una espera (60 s por defecto) cuando hay fallos de comunicación |
+| Ya está implementado y probado en `estres.py` (PT-07) | — |
+
+Las pruebas respaldan que incorporarlo sería una mejora válida. Queda como **mejora recomendada**: reutilizar `reintentarFallidas` de `estres.py` en el flujo oficial.
+
+### 5.6. Pendientes para cerrar la comparación
 
 1. Con n8n activo, **reejecutar las 12 consultas con un estado nuevo** (`data/state.json` borrado o renombrado) y completar la columna "después" de la tabla 2.2.
 2. Ejecutar `python estres.py 2 --cero` y registrar cuántos HTTP 500 recupera el reintento.

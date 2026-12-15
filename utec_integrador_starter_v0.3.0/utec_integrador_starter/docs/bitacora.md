@@ -442,7 +442,7 @@ El orden de registro (estres_002 antes que estres_001) indica que la ejecución 
 
 **Cambios realizados y evidencia asociada:** `processor.py` quedó con ocho funciones y un intento por consulta y por ejecución (DD-08). La medición de tiempos (el antiguo `mostrarTiempos`), el reintento controlado y el resumen se trasladaron a `estres.py` (`procesarConTiempo`, `reintentarFallidas` y `mostrarResumen`). La salida del flujo oficial quedó en una línea por consulta: `[OK]`, `[SKIP]` o `[ERROR]`. `chatbot.py` mide su propio tiempo de respuesta.
 
-**Decisiones y motivos:** Se conservó el reintento solo en el módulo de estrés (ver `docs/pruebas.md`, sección 5). En el flujo oficial, un error transitorio se recupera igual en la siguiente ejecución, y la espera de 60 s no cambia el resultado final.
+**Decisiones y motivos:** Por simplicidad, el reintento se mantuvo solo en el módulo de estrés. Esta decisión no implica que sea inútil en el flujo oficial: las pruebas muestran que recupera fallos transitorios sin volver a ejecutar, mientras que sin él la recuperación depende de una nueva ejecución manual. Queda como mejora recomendada (ver `docs/pruebas.md`, sección 5).
 
 ---
 
@@ -458,7 +458,7 @@ El orden de registro (estres_002 antes que estres_001) indica que la ejecución 
 - Documentos `docs/pruebas.md`, `docs/diseno.md`, `docs/manual_codigo.md`, `presentacion/README.md` y README actualizado.
 - Se revisó `workflow.json`: contiene solo la referencia a la credencial de Gemini (id y nombre), sin claves.
 
-**Dificultades y cómo se investigaron:** El 14/12 n8n estaba detenido, así que no se pudo reejecutar las 12 consultas con Gemini. La comparación después de la modificación queda pendiente (ver `docs/pruebas.md`, sección 5.5).
+**Dificultades y cómo se investigaron:** El 14/12 n8n estaba detenido, así que no se pudo reejecutar las 12 consultas con Gemini. La comparación después de la modificación queda pendiente (ver `docs/pruebas.md`, sección 5.6).
 
 **Uso de IA o ayuda externa y cómo se verificó:** Se usó Claude Code (Anthropic) para escribir las pruebas locales y redactar la documentación a partir del código, la bitácora y los archivos de estado. Las pruebas se ejecutaron y pasaron. Los resultados con Gemini se tomaron solo de evidencias existentes, sin inventar ejecuciones.
 
@@ -481,7 +481,7 @@ El orden de registro (estres_002 antes que estres_001) indica que la ejecución 
 | ID | Decisión | Sesión |
 |---|---|---|
 | DD-05 | Procesamiento secuencial en el flujo oficial; concurrencia solo en el módulo de estrés | 2.4, 2.5 |
-| DD-08 | Un intento por consulta y por ejecución en el flujo oficial; reintento controlado solo en estrés | 2.5, 2.7 |
+| DD-08 | Un intento por consulta y por ejecución en el flujo oficial, por simplicidad; reintento controlado en estrés (mejora recomendada para el flujo oficial) | 2.5, 2.7 |
 | — | No exigir signos de interrogación; solo rechazar consultas vacías | 2.2 |
 | DD-13 | JavaScript en el nodo Code para normalizar la respuesta de Gemini | 2.3 |
 | — | Estados separados por módulo (`state.json`, `state_pro.json`, `chatbot.json`) | 2.5, 2.6 |

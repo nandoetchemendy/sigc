@@ -15,7 +15,7 @@ Integrantes: Mariana Calimaris · Santiago Roldán · Fernando Etchemendy. Los t
 | 5 | Decisiones | DD-05 secuencial, DD-08 un intento por ejecución, DD-09 guardado atómico tras cada consulta, DD-14 estados separados. | `docs/diseno.md` §7 |
 | 6 | **Demostración** | Ver abajo. | Terminal + n8n |
 | 7 | Resultados de las pruebas | 11/12 decisiones correctas y 12/12 contratos válidos. Fallo en 011. Categorías 002/009. Casos propios 013–023. Técnicas: 17/17 OK. | `docs/pruebas.md` §2–4 |
-| 8 | Modificación evaluada | Reintento controlado: recupera fallos transitorios en la misma ejecución; se conservó en estrés y se descartó en el flujo oficial. Comparación con Gemini pendiente. | `docs/pruebas.md` §5 |
+| 8 | Modificación evaluada | Reintento controlado: recupera fallos transitorios en la misma ejecución, sin ciclos. Está en estrés; en el flujo oficial no se incorporó por simplicidad y queda como mejora recomendada. Comparación con Gemini pendiente. | `docs/pruebas.md` §5 |
 | 9 | Módulos extra | Estrés con hilos y cola (`ThreadPoolExecutor`), chatbot, menú. | `docs/manual_codigo.md` §5 |
 | 10 | Limitaciones y aprendizajes | Validar la forma no garantiza la verdad; límites de cuota; uso de IA y su verificación. | README, `docs/bitacora.md` |
 
