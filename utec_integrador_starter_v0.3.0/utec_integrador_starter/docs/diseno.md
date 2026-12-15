@@ -89,7 +89,7 @@ El prompt tiene diez secciones: rol, entrada (consulta y documentación delimita
 | DD-05 | Envío secuencial en el flujo oficial | Concurrencia | Con hilos se observaron 36 HTTP 500 en 48 consultas (estrés) |
 | DD-06 | Validación completa en Python | Confiar en Gemini | El modelo puede romper el contrato |
 | DD-07 | No mover ni borrar los `.txt` | Mover procesados | Trazabilidad y repetición de pruebas |
-| DD-08 | Un intento por ejecución; reintento controlado solo en `estres.py` | Reintento inmediato en el flujo oficial | Evaluado en `docs/pruebas.md` §5 |
+| DD-08 | Un intento por ejecución en el flujo oficial; reintento controlado en `estres.py` | Reintento controlado en el flujo oficial (útil según las pruebas; queda como mejora recomendada) | Simplicidad del procesador oficial. Ver `docs/pruebas.md` §5 |
 | DD-09 | Guardar después de cada consulta, con escritura atómica (`.tmp` + `os.replace`) | Guardar al final | No perder resultados ante un corte |
 | DD-10 | n8n en Docker Compose | Instalación local | Entorno reproducible |
 | DD-11 | Derivación como estado `needs_review` | Bandeja de atención | Fuera de alcance |

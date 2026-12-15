@@ -160,8 +160,8 @@ Move-Item data\state_respaldo.json data\state.json -Force
 
 - **Calidad del modelo:** consulta_011 ("¿Habrá cursos presenciales en enero de 2027?") se resolvió cuando debía derivarse. Además, Gemini confunde a veces las categorías `horarios` y `calendario`. Python valida la forma del contrato, no la veracidad.
 - **Cuota de Gemini:** con muchas consultas o con hilos aparecen HTTP 500 (36 de 48 en la prueba de estrés). El flujo oficial es secuencial y los errores se recuperan volviendo a ejecutar.
-- **Reintentos manuales:** el flujo oficial hace un intento por consulta y por ejecución. Hay que volver a ejecutar para recuperar los errores.
-- **Comparación pendiente:** la reejecución de las 12 consultas después de la modificación no pudo hacerse con Gemini el 14/12 (n8n detenido). Ver [docs/pruebas.md](docs/pruebas.md), sección 5.5.
+- **Reintentos manuales:** el flujo oficial hace un intento por consulta y por ejecución, por simplicidad. Hay que volver a ejecutar para recuperar los errores. El reintento controlado de `estres.py` resolvería esto y queda como mejora recomendada.
+- **Comparación pendiente:** la reejecución de las 12 consultas después de la modificación no pudo hacerse con Gemini el 14/12 (n8n detenido). Ver [docs/pruebas.md](docs/pruebas.md), sección 5.6.
 - El chatbot no conserva el contexto de la conversación: cada pregunta se procesa sola.
 - Solo datos sintéticos. No se envían correos ni se responde a personas reales.
 

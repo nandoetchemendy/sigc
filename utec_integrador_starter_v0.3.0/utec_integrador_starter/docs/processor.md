@@ -311,7 +311,7 @@ Cantidad de consultas: 13
 
 ## 7. Lo que `processor.py` no hace
 
-- No reintenta en la misma ejecución: hay que volver a ejecutar.
+- No reintenta en la misma ejecución: hay que volver a ejecutar. Se decidió así por simplicidad; el reintento controlado de `estres.py` sería útil también aquí y queda como mejora recomendada (`docs/pruebas.md` §5).
 - No mide tiempos ni muestra un resumen: eso está en `estres.py` (`procesarConTiempo`, `mostrarResumen`), y el chatbot muestra su propio tiempo.
 - No envía en paralelo: los hilos están solo en `estres.py`.
 - No comprueba que la respuesta sea **verdadera**: `Consulta` valida la forma del contrato. El contenido se revisa en las pruebas (`docs/pruebas.md`).

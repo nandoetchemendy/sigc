@@ -260,7 +260,7 @@ Levanta un **Webhook simulado** en `127.0.0.1` que devuelve respuestas controlad
 | ¿Qué pasa si ejecuto dos veces? | La segunda vez saltea (`[SKIP]`) las `resolved`/`needs_review` y solo reenvía las que están en `error` o son nuevas. |
 | ¿Qué pasa si n8n está apagado? | Cada consulta pendiente queda en `error` con "No se pudo leer la respuesta del Webhook…". Lo anterior se conserva. Al encender n8n y volver a ejecutar, se recuperan. |
 | ¿Qué pasa si `state.json` está roto? | El programa termina con "ERROR: … corrupto" **sin modificarlo** y sin enviar nada. |
-| ¿Por qué no se reintenta en la misma ejecución? | Para evitar ciclos y esperas (DD-08). El reintento controlado existe en `estres.py`, donde sí aporta (ver `docs/pruebas.md`, sección 5). |
+| ¿Por qué no se reintenta en la misma ejecución? | Por simplicidad del procesador oficial (DD-08). El reintento sería útil: en `estres.py` recupera fallos transitorios sin volver a ejecutar (ver `docs/pruebas.md`, sección 5). Queda como mejora recomendada. |
 | ¿Por qué no se usan hilos en el flujo oficial? | Con hilos, Gemini devolvió muchos HTTP 500 (límite de la capa gratuita). Secuencial es más simple y confiable (DD-05). |
 | ¿Diferencia entre `needs_review` y `error`? | `needs_review` lo decide Gemini: la consulta se procesó bien, pero necesita una persona. `error` lo pone Python: falló algo técnico y se reintentará. |
 | ¿Quién valida que la respuesta sea verdadera? | Nadie automáticamente: Python valida la forma. El contenido se revisa en las pruebas contra la base de conocimiento. |
